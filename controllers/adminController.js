@@ -4,7 +4,7 @@ import crypto from "crypto";
 import validator from "validator";
 import managerModel from "../models/Manager.js";
 import passwordResetOtpModel from "../models/passwordResetOtp.js";
-import { sendOtpEmail } from "../config/Sendemail.js";
+import { sendOtpEmail } from "../config/sendOtp.js";
 import counterModel from "../models/Counter.js";
 import { v2 as cloudinary } from "cloudinary";
 import mongoose from "mongoose";

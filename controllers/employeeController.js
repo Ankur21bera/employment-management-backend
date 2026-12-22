@@ -4,7 +4,7 @@ import validator from "validator";
 import crypto from "crypto";
 import employeeModel from "../models/Employee.js";
 import employeePasswordResetOtpModel from "../models/Employeepasswordresetotp.js";
-import { sendOtpEmail } from "../config/Sendemail.js";
+import { sendOtpEmail } from "../config/sendOtp.js";
 import attendanceModel from "../models/Attendance.js";
 import leaveBalanceModel from "../models/Leavebalance.js";
 import leaveModel from "../models/Leave.js";

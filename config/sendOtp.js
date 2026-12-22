@@ -27,4 +27,3 @@ export const sendOtpEmail = async (email,otp) => {
     `,
     })
 }
-
