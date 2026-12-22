@@ -315,25 +315,65 @@ const isValidMonth = (month) => {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(month);
 };
 
-export const employeeCheckIn = async(req,res) => {
-    try {
-        const employeeId = req.employeeId;
-        const today = getIndiaDate();
-        const now = new Date();
-        const existingAttendance = await attendanceModel.findOne({employee:employeeId,date:today});
-        if(existingAttendance?.checkIn){
-            return res.status(400).json({success:false,message:"You Have Already Checked In Today"})
-        }
-        const status = isLateCheckIn(now) ? "Late" : "Present";
-        const attendance = await attendanceModel.create({
-            employee:employeeId,date:today,checkIn:now,status
-        })
-        return res.status(201).json({success:true,message:"Check In Successfull",attendance})
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({success:false,message:"Something Went Wrong"})
+export const employeeCheckIn = async (req, res) => {
+  try {
+    const employeeId = req.employeeId;
+
+    if (!employeeId) {
+      return res.status(401).json({
+        success: false,
+        message: "Employee authentication required",
+      });
     }
-}
+
+    const today = getIndiaDate();
+    const now = new Date();
+
+    let attendance = await attendanceModel.findOne({
+      employee: employeeId,
+      date: today,
+    });
+
+    if (attendance?.checkIn) {
+      return res.status(400).json({
+        success: false,
+        message: "You Have Already Checked In Today",
+      });
+    }
+
+    const status = isLateCheckIn(now) ? "Late" : "Present";
+
+    if (attendance) {
+      // Existing attendance record update
+      attendance.checkIn = now;
+      attendance.status = status;
+      await attendance.save();
+    } else {
+      // New attendance record create
+      attendance = await attendanceModel.create({
+        employee: employeeId,
+        date: today,
+        checkIn: now,
+        status,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Check In Successful",
+      attendance,
+    });
+
+  } catch (error) {
+    console.error("Employee Check-In Error:", error.message);
+    console.error(error.stack);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
 export const employeeCheckOut = async(req,res) => {
     try {
